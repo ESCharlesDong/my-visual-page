@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>九宫格日记 · 2026-05-16</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(135deg, #f0f4ff 0%, #fdf6ff 100%);
+      min-height: 100vh;
+      padding: 32px 16px;
+      color: #333;
+    }
+
+    .page {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    /* ── Header ── */
+    .header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .header .badge {
+      display: inline-block;
+      background: linear-gradient(90deg, #6c63ff, #a78bfa);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      padding: 4px 14px;
+      border-radius: 20px;
+      margin-bottom: 12px;
+    }
+
+    .header h1 {
+      font-size: 26px;
+      font-weight: 700;
+      color: #2d2d4e;
+      line-height: 1.4;
+    }
+
+    .header .meta {
+      margin-top: 6px;
+      font-size: 14px;
+      color: #888;
+      letter-spacing: 0.5px;
+    }
+
+    .header .theme {
+      margin-top: 10px;
+      display: inline-block;
+      background: #fff7ed;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 16px;
+      border-radius: 20px;
+    }
+
+    /* ── Grid ── */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+      border-top: 4px solid transparent;
+      line-height: 1.75;
+    }
+
+    .card.span-full {
+      grid-column: 1 / -1;
+    }
+
+    .card h3 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card p, .card li {
+      font-size: 14px;
+      color: #444;
+    }
+
+    .card ol, .card ul {
+      padding-left: 18px;
+    }
+
+    .card li { margin-bottom: 6px; }
+
+    /* accent colours per card */
+    .card.gratitude  { border-color: #f59e0b; }
+    .card.gratitude h3  { color: #b45309; }
+
+    .card.frogs      { border-color: #10b981; }
+    .card.frogs h3   { color: #047857; }
+
+    .card.yesterday  { border-color: #3b82f6; }
+    .card.yesterday h3 { color: #1d4ed8; }
+
+    .card.shame      { border-color: #f43f5e; }
+    .card.shame h3   { color: #be123c; }
+
+    .card.affirm     { border-color: #8b5cf6; }
+    .card.affirm h3  { color: #6d28d9; }
+
+    .card.never-zero { border-color: #06b6d4; }
+    .card.never-zero h3 { color: #0e7490; }
+
+    .card.story      { border-color: #f97316; grid-column: 1 / -1; }
+    .card.story h3   { color: #c2410c; }
+
+    .card.story p {
+      font-size: 15px;
+      color: #3d2f1e;
+      font-style: italic;
+      line-height: 1.9;
+    }
+
+    /* checkbox items */
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 14px;
+      color: #444;
+    }
+
+    .check-box {
+      width: 16px;
+      height: 16px;
+      border: 2px solid #06b6d4;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .check-item .duration {
+      margin-left: auto;
+      font-size: 12px;
+      color: #06b6d4;
+      font-weight: 600;
+      background: #ecfeff;
+      padding: 1px 8px;
+      border-radius: 10px;
+    }
+
+    /* ── Summary Section ── */
+    .summary {
+      background: #fff;
+      border-radius: 16px;
+      padding: 24px 28px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+    }
+
+    .summary-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #2d2d4e;
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #f0f4ff;
+    }
+
+    .summary-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+      font-size: 14px;
+    }
+
+    .summary-label {
+      min-width: 130px;
+      font-weight: 600;
+      color: #6c63ff;
+    }
+
+    .summary-value { color: #333; line-height: 1.7; }
+
+    .score {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #6c63ff, #a78bfa);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .keywords {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .keyword {
+      background: #f0f4ff;
+      color: #6c63ff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 3px 12px;
+      border-radius: 20px;
+      border: 1px solid #c7d2fe;
+    }
+
+    .tomorrow-box {
+      background: linear-gradient(90deg, #fdf4ff, #f0f4ff);
+      border-left: 4px solid #a78bfa;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 14px;
+      color: #4c1d95;
+      font-weight: 600;
+      line-height: 1.6;
+    }
+
+    /* ── Footer ── */
+    .footer {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 12px;
+      color: #bbb;
+      letter-spacing: 0.5px;
+    }
+
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .grid { grid-template-columns: 1fr; }
+      .card.story { grid-column: 1; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="badge">✅ 全部 7 个模块已完成</div>
+    <h1>📅 九宫格日记</h1>
+    <div class="meta">2026-05-16 &nbsp;·&nbsp; Saturday</div>
+    <div class="theme">🎯 今日主题：勇敢回应 + 习惯坚持 + 正念觉察</div>
+  </div>
+
+  <!-- Grid -->
+  <div class="grid">
+
+    <!-- 感恩 -->
+    <div class="card gratitude">
+      <h3>🎩 感恩的三件事情</h3>
+      <ol>
+        <li>昨天晚上在集团大会上，老板点名让我发言。虽然原本没有准备，但自己勇敢地积极应对，感恩勇敢的自己。</li>
+        <li>昨天早上在公司宿舍能用热水洗澡，这件小事也让我感到幸福与满足。</li>
+        <li>春萍姐分享的视频中提到董瑞安带来的消防启发，感恩春萍姐的惊醒与觉知，也感恩董瑞安带给我不一样的体验与思考。</li>
+      </ol>
+    </div>
+
+    <!-- 青蛙 -->
+    <div class="card frogs">
+      <h3>🐸 今天的三只青蛙</h3>
+      <ol>
+        <li>把欠着 HR 的 2026 年考核标准提供一个初级版本，不需要追求完美。</li>
+        <li>整理下周的重点工作内容。</li>
+        <li>梳理对外招标的 WMS 系统要求文件。</li>
+      </ol>
+    </div>
+
+    <!-- 昨天 -->
+    <div class="card yesterday">
+      <h3>🏡 昨天很棒的三件事</h3>
+      <ol>
+        <li>尽管心里有些烦躁，我还是主动跟进询问了15号承诺的时效考核交付结果，看到团队仍在加班处理，心里感到欣慰和开心。</li>
+        <li>在车上持续收听得到或樊登读书，这可能是目前对我最有效、最舒服的学习方式。</li>
+        <li>戒烟这么多天以来，我从未真正产生过抽烟的强烈念头，说明我已经从内心真正把抽烟视为一件不好的事情，意志力值得肯定。</li>
+      </ol>
+    </div>
+
+    <!-- 惭愧心 -->
+    <div class="card shame">
+      <h3>📑 惭愧心而非羞耻感</h3>
+      <ol>
+        <li>昨天在面对团队拖延时，仍出现了自我怀疑。虽然这件事并非完全由我负责，但我意识到需要更清晰、坚定地把自己的期待和要求传达给团队。</li>
+        <li>对于最重要的事项（月底培训确认、WMS招标文件、HR考核标准），自己在行动上仍有拖延，需要提升紧迫感和执行力。</li>
+        <li>玩游戏的时间稍微多了一些，占用了一部分本可用于休息或成长的时间。</li>
+      </ol>
+    </div>
+
+    <!-- 自我肯定 -->
+    <div class="card affirm">
+      <h3>🎨 自我肯定一下…</h3>
+      <ol>
+        <li>戒烟已经快一个月了，我真的很棒！坚持了这么久，值得为自己骄傲。</li>
+        <li>我本质上是一个不拖延的人，只是暂时出现了一些拖延的行为，我有能力也有意愿去调整。</li>
+        <li>我是一个喜欢运动的人，虽然目前还没完全动起来，但就像戒烟一样，一旦下定决心就能做到。我是值得被肯定的，很棒的自己！</li>
+      </ol>
+    </div>
+
+    <!-- 永不为零 -->
+    <div class="card never-zero">
+      <h3>♻️ 永不为零的三件事</h3>
+      <div class="check-item">
+        <div class="check-box"></div>
+        <span>冥想：进行5分钟冥想</span>
+        <span class="duration">5′</span>
+      </div>
+      <div class="check-item">
+        <div class="check-box"></div>
+        <span>运动：进行10分钟运动</span>
+        <span class="duration">10′</span>
+      </div>
+      <div class="check-item">
+        <div class="check-box"></div>
+        <span>读书：进行30分钟读书</span>
+        <span class="duration">30′</span>
+      </div>
+    </div>
+
+    <!-- 短故事 -->
+    <div class="card story">
+      <h3>📝 今天的短故事</h3>
+      <p>
+        今天，我决定尝试正念冥想技巧。早上起来后，我找了一个安静的角落，坐下来，轻轻闭上眼睛。起初思绪还很杂乱，工作、团队、任务像潮水一样涌来，但我没有对抗，只是安静地观察自己的呼吸。一呼一吸之间，时间仿佛慢了下来。那五分钟虽然短暂，却让我感受到一种久违的平静与清明。原来，真正的力量有时就藏在最简单的觉察里。
+      </p>
+    </div>
+
+  </div><!-- /grid -->
+
+  <!-- Summary -->
+  <div class="summary">
+    <div class="summary-title">✨ 今日总结</div>
+
+    <div class="summary-row">
+      <div class="summary-label">💬 总结</div>
+      <div class="summary-value">勇敢面对发言、坚持戒烟习惯，并在忙碌中尝试正念觉察，今天是充满自我成长的一天。</div>
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-label">😊 情绪评分</div>
+      <div class="summary-value"><span class="score">8</span>&nbsp; / 10</div>
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-label">🌱 今日成长关键词</div>
+      <div class="summary-value">
+        <div class="keywords">
+          <span class="keyword">勇敢</span>
+          <span class="keyword">坚持</span>
+          <span class="keyword">正念</span>
+          <span class="keyword">自我慈悲</span>
+          <span class="keyword">执行力</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-label">🚀 明日最重要的一件事</div>
+      <div class="summary-value">
+        <div class="tomorrow-box">完成 2026 年考核标准的初级版本并明确团队期待</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">明天继续记录时，只需说「继续」或「开始写日记」即可 · 祝您今天剩余的时间也充满平静与力量 🌱</div>
+
+</div>
+</body>
+</html>
